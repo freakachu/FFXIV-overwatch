@@ -46,9 +46,9 @@ public sealed class Plugin : IDalamudPlugin
 
         this.chat.ChatMessage += this.chatGuard.OnChat;
         this.partyFinder.ReceiveListing += this.chatGuard.OnListing;
-        this.commands.AddHandler("/childsafety", new CommandInfo(this.OnCommand)
+        this.commands.AddHandler("/overwatch", new CommandInfo(this.OnCommand)
         {
-            HelpMessage = "Open the child safety word list and home server settings.",
+            HelpMessage = "Open the overwatch word list and home server settings.",
         });
         this.pluginInterface.UiBuilder.Draw += this.window.Draw;
         this.pluginInterface.UiBuilder.OpenConfigUi += this.window.Open;
@@ -59,7 +59,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         this.pluginInterface.UiBuilder.Draw -= this.window.Draw;
         this.pluginInterface.UiBuilder.OpenConfigUi -= this.window.Open;
-        this.commands.RemoveHandler("/childsafety");
+        this.commands.RemoveHandler("/overwatch");
         this.chat.ChatMessage -= this.chatGuard.OnChat;
         this.partyFinder.ReceiveListing -= this.chatGuard.OnListing;
         this.gil.Dispose();

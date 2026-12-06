@@ -47,7 +47,7 @@ public sealed class ConfigWindow
         }
 
         ImGui.SetNextWindowSize(new Vector2(560, 700), ImGuiCond.FirstUseEver);
-        if (!ImGui.Begin("Child Safety", ref this.open))
+        if (!ImGui.Begin("overwatch", ref this.open))
         {
             ImGui.End();
             return;

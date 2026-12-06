@@ -1,5 +1,5 @@
 {
-  "Name": "Child Safety",
+  "Name": "overwatch",
   "Author": "freakachu",
   "Punchline": "Hides sexual chat on this client and keeps a log on your home server.",
   "Description": "Hides sexual chat and matching party finder listings on this client, using a word list the parent can edit. Free company chat, battle text, and duty text stay visible. Records what this character sends, plus incoming tells and party chat, and gil changes the client already shows. Uploads those records only to the home server address in this plugin's settings. Does not kick, mute, or report anyone. Dalamud can conflict with Square Enix's terms of service.",

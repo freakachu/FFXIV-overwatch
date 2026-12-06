@@ -1,4 +1,4 @@
-# Child safety
+# overwatch
 
 A Dalamud plugin for the kids' own FFXIV clients, and a small service that stays on the home LAN.
 
@@ -23,7 +23,7 @@ Dalamud's plugin installer can load this repository. On each child's client:
    `https://raw.githubusercontent.com/freakachu/FFXIV-overwatch/main/pluginmaster.json`
 
 4. Save and close.
-5. Run `/xlplugins`, find Child Safety, and install it.
+5. Run `/xlplugins`, find overwatch, and install it.
 
 Install it only on the kids' own clients.
 
@@ -33,9 +33,9 @@ You can also build it and load it as a dev plugin. Install the .NET 10 SDK. The 
 dotnet build src/ChildSafety/ChildSafety.csproj -c Release
 ```
 
-Copy the built `ChildSafety.dll`, `ChildSafety.Core.dll`, and `ChildSafety.json` into `%AppData%\XIVLauncher\devPlugins\ChildSafety\`. Use the json from the build output. In `/xlplugins`, enable Child Safety under dev plugins.
+Copy the built `ChildSafety.dll`, `ChildSafety.Core.dll`, and `ChildSafety.json` into `%AppData%\XIVLauncher\devPlugins\ChildSafety\`. Use the json from the build output. In `/xlplugins`, enable overwatch under dev plugins.
 
-Open the settings with `/childsafety` or the plugin's config button. The word list there is the one the parent edits.
+Open the settings with `/overwatch` or the plugin's config button. The word list there is the one the parent edits.
 
 ## Run the home server
 
