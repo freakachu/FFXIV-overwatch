@@ -5,33 +5,35 @@ namespace ChildSafety.Tests;
 public class ChannelColorTests
 {
     [Theory]
-    [InlineData("Say", "#ffffff", "#1d1a16")]
-    [InlineData("Yell", "#ffff00", "#1d1a16")]
-    [InlineData("Shout", "#ff4500", "#1d1a16")]
-    [InlineData("Alliance", "#ff4500", "#1d1a16")]
-    [InlineData("TellIncoming", "#ff69b4", "#1d1a16")]
-    [InlineData("TellOutgoing", "#ff69b4", "#1d1a16")]
-    [InlineData("Party", "#1e90ff", "#1d1a16")]
-    [InlineData("CrossParty", "#1e90ff", "#1d1a16")]
-    [InlineData("Ls1", "#228b22", "#1d1a16")]
-    [InlineData("Ls8", "#228b22", "#1d1a16")]
-    [InlineData("CrossLinkShell1", "#1e90ff", "#1d1a16")]
-    [InlineData("CrossLinkShell8", "#1e90ff", "#1d1a16")]
-    [InlineData("FreeCompany", "#00bfff", "#1d1a16")]
-    [InlineData("FreeCompanyAnnouncement", "#00bfff", "#1d1a16")]
-    [InlineData("NoviceNetwork", "#8b4513", "#ffffff")]
-    [InlineData("CustomEmote", "#8b4513", "#ffffff")]
-    [InlineData("StandardEmote", "#8b4513", "#ffffff")]
-    [InlineData("PvPTeam", "#f4a460", "#1d1a16")]
-    [InlineData("Sign", "#f7f3eb", "#1d1a16")]
-    public void Stored_channels_use_the_game_default(string channel, string background, string ink)
+    [InlineData("Say", "#ffffff", "#34322e")]
+    [InlineData("Yell", "#fff1a8", "#3f3b20")]
+    [InlineData("Shout", "#ffd5c4", "#402c24")]
+    [InlineData("Alliance", "#ffd5c4", "#402c24")]
+    [InlineData("TellIncoming", "#ffd0e3", "#3f2833")]
+    [InlineData("TellOutgoing", "#ffd0e3", "#3f2833")]
+    [InlineData("Party", "#d4e4fb", "#1d2d42")]
+    [InlineData("CrossParty", "#d4e4fb", "#1d2d42")]
+    [InlineData("Ls1", "#c9efff", "#16343f")]
+    [InlineData("Ls8", "#c9efff", "#16343f")]
+    [InlineData("CrossLinkShell1", "#d4e4fb", "#1d2d42")]
+    [InlineData("CrossLinkShell8", "#d4e4fb", "#1d2d42")]
+    [InlineData("FreeCompany", "#d5f0d4", "#1c3324")]
+    [InlineData("FreeCompanyAnnouncement", "#d5f0d4", "#1c3324")]
+    [InlineData("NoviceNetwork", "#edd9c8", "#3b2e26")]
+    [InlineData("CustomEmote", "#edd9c8", "#3b2e26")]
+    [InlineData("StandardEmote", "#edd9c8", "#3b2e26")]
+    [InlineData("PvPTeam", "#f7e4cf", "#3b3126")]
+    [InlineData("Sign", "#f7f3eb", "#2a2722")]
+    public void Stored_channels_use_softened_colors(string channel, string light, string dark)
     {
-        Assert.Equal(background, Channels.Background(channel));
-        Assert.Equal(ink, Channels.Ink(channel));
+        Assert.Equal(light, Channels.Background(channel));
+        Assert.Equal(dark, Channels.DarkBackground(channel));
+        Assert.Equal(Channels.InkDark, Channels.Ink(channel));
+        Assert.Equal(Channels.InkOnDark, Channels.DarkInk(channel));
     }
 
     [Fact]
-    public void Flagged_rows_keep_a_red_left_border_on_the_channel_color()
+    public void Flagged_rows_keep_a_red_left_border_and_dark_mode_persists()
     {
         var html = Dashboard.Render(new DashboardData
         {
@@ -41,6 +43,8 @@ public class ChannelColorTests
             Flags =
             [
                 Row("Say", "flagged say", hidden: true),
+                Row("Ls1", "flagged linkshell", hidden: true),
+                Row("FreeCompany", "free company", hidden: false),
             ],
             Chat =
             [
@@ -50,9 +54,15 @@ public class ChannelColorTests
         });
 
         Assert.Contains(".flag { border-left: 4px solid #c62828; }", html, StringComparison.Ordinal);
-        Assert.Contains("<article class=\"flag\" style=\"background:#ffffff;color:#1d1a16\">", html, StringComparison.Ordinal);
-        Assert.Contains("<article class=\"line\" style=\"background:#ffff00;color:#1d1a16\">", html, StringComparison.Ordinal);
-        Assert.Contains("<article class=\"line flag\" style=\"background:#ff69b4;color:#1d1a16\">", html, StringComparison.Ordinal);
+        Assert.Contains("html.dark .flag { border-left: 4px solid #c62828; }", html, StringComparison.Ordinal);
+        Assert.Contains("<article class=\"flag\" style=\"--row:#ffffff;--ink:#1d1a16;--row-dark:#34322e;--ink-dark:#f3efe6\">", html, StringComparison.Ordinal);
+        Assert.Contains("<article class=\"flag\" style=\"--row:#c9efff;--ink:#1d1a16;--row-dark:#16343f;--ink-dark:#f3efe6\">", html, StringComparison.Ordinal);
+        Assert.Contains("<article class=\"flag\" style=\"--row:#d5f0d4;--ink:#1d1a16;--row-dark:#1c3324;--ink-dark:#f3efe6\">", html, StringComparison.Ordinal);
+        Assert.Contains("<article class=\"line\" style=\"--row:#fff1a8;--ink:#1d1a16;--row-dark:#3f3b20;--ink-dark:#f3efe6\">", html, StringComparison.Ordinal);
+        Assert.Contains("<article class=\"line flag\" style=\"--row:#ffd0e3;--ink:#1d1a16;--row-dark:#3f2833;--ink-dark:#f3efe6\">", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"theme\"", html, StringComparison.Ordinal);
+        Assert.Contains("localStorage.getItem(\"overwatch-theme\")", html, StringComparison.Ordinal);
+        Assert.Contains("localStorage.setItem(key, dark ? \"dark\" : \"light\")", html, StringComparison.Ordinal);
     }
 
     private static ChatRow Row(string channel, string text, bool hidden) => new()

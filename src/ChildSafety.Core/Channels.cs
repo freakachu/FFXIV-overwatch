@@ -46,55 +46,79 @@ public static class Channels
     public static bool IsDashboardFlag(string? channel, bool hidden) => hidden && IsFlagChannel(channel);
 
     /// <summary>
-    /// Default log-window color for a stored channel, as RGB hex.
-    /// Values are the <c>XivChatTypeInfo</c> defaults in current Dalamud
-    /// (<c>0xAARRGGBB</c> with the alpha dropped). Tell outgoing uses the tell
-    /// color. Free Company announcements use the Free Company color. Sign has
-    /// no published default, so it uses the dashboard paper color.
+    /// Softened dashboard background for a stored channel.
+    /// Hues follow the current Dalamud <c>XivChatTypeInfo</c> defaults, washed
+    /// out so a row is easy to read. Free Company uses green and linkshells 1–8
+    /// use light blue. Tell outgoing uses the tell hue. Free Company
+    /// announcements use the Free Company hue. Sign has no published default.
     /// </summary>
-    public static string Background(string? channel)
+    public static string Background(string? channel) => SwatchFor(channel).Light;
+
+    /// <summary>
+    /// Same hue as <see cref="Background"/>, darkened for the dashboard's dark theme.
+    /// </summary>
+    public static string DarkBackground(string? channel) => SwatchFor(channel).Dark;
+
+    /// <summary>Text color that contrasts with <see cref="Background"/>.</summary>
+    public static string Ink(string? channel) => PreferDarkText(Background(channel)) ? InkDark : InkLight;
+
+    /// <summary>Text color that contrasts with <see cref="DarkBackground"/>.</summary>
+    public static string DarkInk(string? channel) => PreferDarkText(DarkBackground(channel)) ? InkDark : InkOnDark;
+
+    public static string RowStyle(string? channel) =>
+        "--row:" + Background(channel)
+        + ";--ink:" + Ink(channel)
+        + ";--row-dark:" + DarkBackground(channel)
+        + ";--ink-dark:" + DarkInk(channel);
+
+    public const string Paper = "#f7f3eb";
+    public const string InkDark = "#1d1a16";
+    public const string InkLight = "#ffffff";
+    public const string InkOnDark = "#f3efe6";
+    public const string FlagBorder = "#c62828";
+
+    private readonly record struct Swatch(string Light, string Dark);
+
+    private static readonly Swatch SaySwatch = new("#ffffff", "#34322e");
+    private static readonly Swatch YellSwatch = new("#fff1a8", "#3f3b20");
+    private static readonly Swatch ShoutSwatch = new("#ffd5c4", "#402c24");
+    private static readonly Swatch TellSwatch = new("#ffd0e3", "#3f2833");
+    private static readonly Swatch PartySwatch = new("#d4e4fb", "#1d2d42");
+    private static readonly Swatch LinkshellSwatch = new("#c9efff", "#16343f");
+    private static readonly Swatch FreeCompanySwatch = new("#d5f0d4", "#1c3324");
+    private static readonly Swatch NoviceSwatch = new("#edd9c8", "#3b2e26");
+    private static readonly Swatch PvpSwatch = new("#f7e4cf", "#3b3126");
+    private static readonly Swatch PaperSwatch = new(Paper, "#2a2722");
+
+    private static Swatch SwatchFor(string? channel)
     {
         if (string.IsNullOrEmpty(channel))
-            return Paper;
+            return PaperSwatch;
 
         if (channel.Length == 3
             && channel.StartsWith("Ls", StringComparison.Ordinal)
             && channel[2] is >= '1' and <= '8')
-            return Linkshell;
+            return LinkshellSwatch;
 
         const string cross = "CrossLinkShell";
         if (channel.StartsWith(cross, StringComparison.Ordinal)
             && int.TryParse(channel.AsSpan(cross.Length), out var linkshell)
             && linkshell is >= 1 and <= 8)
-            return CrossLinkshell;
+            return PartySwatch;
 
         return channel switch
         {
-            Say => "#ffffff",
-            Shout => "#ff4500",
-            Yell => "#ffff00",
-            TellOutgoing or TellIncoming => "#ff69b4",
-            Party or CrossParty => "#1e90ff",
-            Alliance => "#ff4500",
-            NoviceNetwork or "CustomEmote" or "StandardEmote" => "#8b4513",
-            FreeCompany or FreeCompanyAnnouncement or FreeCompanyLoginLogout => "#00bfff",
-            "PvPTeam" => "#f4a460",
-            _ => Paper,
+            Say => SaySwatch,
+            Shout or Alliance => ShoutSwatch,
+            Yell => YellSwatch,
+            TellOutgoing or TellIncoming => TellSwatch,
+            Party or CrossParty => PartySwatch,
+            NoviceNetwork or "CustomEmote" or "StandardEmote" => NoviceSwatch,
+            FreeCompany or FreeCompanyAnnouncement or FreeCompanyLoginLogout => FreeCompanySwatch,
+            "PvPTeam" => PvpSwatch,
+            _ => PaperSwatch,
         };
     }
-
-    /// <summary>
-    /// Black or white text, whichever contrasts more with <see cref="Background"/>.
-    /// </summary>
-    public static string Ink(string? channel) => PreferDarkText(Background(channel)) ? InkDark : InkLight;
-
-    public const string Paper = "#f7f3eb";
-    public const string InkDark = "#1d1a16";
-    public const string InkLight = "#ffffff";
-    public const string FlagBorder = "#c62828";
-
-    private const string Linkshell = "#228b22";
-    private const string CrossLinkshell = "#1e90ff";
 
     public static string Display(string? channel)
     {

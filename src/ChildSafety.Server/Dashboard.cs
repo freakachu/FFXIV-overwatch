@@ -18,6 +18,7 @@ public static class Dashboard
             "overwatch",
             $"""
             <section class="panel">
+              <div class="actions"><button type="button" id="theme" class="theme" aria-pressed="false">Dark mode</button></div>
               <h1>overwatch</h1>
               {message}
               <form method="post" action="/login">
@@ -39,7 +40,10 @@ public static class Dashboard
                 <h1>overwatch</h1>
                 <p class="lede">Chat log and gil ledger from the kids' clients on this home network.</p>
               </div>
-              <a class="signout" href="/logout">Sign out</a>
+              <div class="actions">
+                <button type="button" id="theme" class="theme" aria-pressed="false">Dark mode</button>
+                <a class="signout" href="/logout">Sign out</a>
+              </div>
             </header>
             """);
         body.Append(CharacterForm(data));
@@ -113,10 +117,8 @@ public static class Dashboard
         var flagged = kind == "flag" || row.Flagged;
         html.Append("<article class=\"");
         html.Append(kind == "line" && flagged ? "line flag" : kind);
-        html.Append("\" style=\"background:");
-        html.Append(Channels.Background(row.Channel));
-        html.Append(";color:");
-        html.Append(Channels.Ink(row.Channel));
+        html.Append("\" style=\"");
+        html.Append(Channels.RowStyle(row.Channel));
         html.Append("\"><p class=\"meta\"><span class=\"when\">");
         html.Append(Encode(FormatTime(row.Utc)));
         html.Append("</span> <span class=\"channel\">");
@@ -209,39 +211,65 @@ public static class Dashboard
             <meta name="robots" content="noindex">
             {{refreshTag}}
             <title>{{Encode(title)}}</title>
+            <script>
+              try {
+                if (localStorage.getItem("overwatch-theme") === "dark")
+                  document.documentElement.classList.add("dark");
+              } catch (e) {}
+            </script>
             <style>
               :root { color-scheme: light; }
+              html.dark { color-scheme: dark; }
               body { margin: 0; background: #f3efe6; color: #1d1a16; font: 16px/1.5 "Segoe UI", "Helvetica Neue", sans-serif; }
+              html.dark body { background: #1c1a17; color: #f3efe6; }
               main { max-width: 920px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
               header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
+              .actions { display: flex; align-items: center; gap: 0.75rem; }
               h1 { font-size: 1.8rem; line-height: 1.1; margin: 0; }
               h2 { font-size: 1.05rem; margin: 0 0 0.65rem; }
               .lede, .note, .empty { color: #5c564c; }
+              html.dark .lede, html.dark .note, html.dark .empty, html.dark label { color: #c4bdb0; }
               .lede { margin: 0.3rem 0 0; }
               a { color: #1f4e79; }
-              .signout { margin-top: 0.35rem; white-space: nowrap; }
+              html.dark a { color: #9ec5ea; }
+              .signout { white-space: nowrap; }
               form.filter, section.panel form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
-              form.filter { background: #fff; border: 1px solid #e3dccf; border-radius: 10px; padding: 0.85rem 1rem; }
+              form.filter, section.panel { background: #fff; border: 1px solid #e3dccf; border-radius: 10px; }
+              form.filter { padding: 0.85rem 1rem; }
+              html.dark form.filter, html.dark section.panel { background: #26231e; border-color: #3a362f; }
               label { display: block; font-size: 0.85rem; color: #5c564c; }
               input, select, button { font: inherit; color: #1d1a16; }
               select, input { display: block; margin-top: 0.2rem; min-width: 16rem; padding: 0.45rem 0.55rem; background: #fff; border: 1px solid #cfc6b8; border-radius: 6px; }
-              button { background: #1f4e79; color: #fff; border: 0; border-radius: 6px; padding: 0.5rem 0.85rem; }
+              html.dark select, html.dark input { background: #1c1a17; color: #f3efe6; border-color: #4a453c; }
+              button { background: #1f4e79; color: #fff; border: 0; border-radius: 6px; padding: 0.5rem 0.85rem; cursor: pointer; }
+              button.theme { background: transparent; color: #1f4e79; border: 1px solid #1f4e79; }
+              html.dark button.theme { color: #d7e8f7; border-color: #9ec5ea; background: transparent; }
               section { margin-top: 1.75rem; }
-              section.panel { margin-top: 0; background: #fff; border: 1px solid #e3dccf; border-radius: 10px; padding: 1.25rem; }
+              section.panel { margin-top: 0; padding: 1.25rem; }
+              section.panel .actions { justify-content: flex-end; margin-bottom: 0.75rem; }
               .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
-              .line, .flag { border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 10px; padding: 0.75rem 0.9rem; }
+              #flags article + article { margin-top: 0.65rem; }
+              .line, .flag { background: var(--row); color: var(--ink); border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 10px; padding: 0.75rem 0.9rem; }
+              html.dark .line, html.dark .flag { background: var(--row-dark); color: var(--ink-dark); border-color: rgba(255, 255, 255, 0.14); }
               .flag { border-left: 4px solid #c62828; }
+              html.dark .flag { border-left: 4px solid #c62828; }
               .meta { margin: 0; font-size: 0.92rem; }
               .channel, .sender { font-weight: 600; }
               .channel { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid currentColor; border-radius: 999px; }
               .hidden { color: #8a1f1f; font-weight: 600; }
+              html.dark .hidden, html.dark .error { color: #ffb4ae; }
               .text { margin: 0.4rem 0 0; white-space: pre-wrap; font-size: 1.05rem; }
               table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e3dccf; border-radius: 10px; overflow: hidden; }
+              html.dark table { background: #26231e; border-color: #3a362f; }
               th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem; border-bottom: 1px solid #eee7dc; }
+              html.dark th, html.dark td { border-bottom-color: #3a362f; }
               th { background: #f7f3eb; font-size: 0.82rem; }
+              html.dark th { background: #2e2a24; }
               td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
               td.up { color: #1d5c32; }
               td.down { color: #8a1f1f; }
+              html.dark td.up { color: #8dcea8; }
+              html.dark td.down { color: #f0a0a0; }
               .error { color: #8a1f1f; }
             </style>
             </head>
@@ -249,6 +277,28 @@ public static class Dashboard
             <main>
             {{body}}
             </main>
+            <script>
+              (function () {
+                var key = "overwatch-theme";
+                var root = document.documentElement;
+                var button = document.getElementById("theme");
+                if (!button) return;
+                function label() {
+                  var dark = root.classList.contains("dark");
+                  button.textContent = dark ? "Light mode" : "Dark mode";
+                  button.setAttribute("aria-pressed", dark ? "true" : "false");
+                }
+                label();
+                button.addEventListener("click", function () {
+                  var dark = !root.classList.contains("dark");
+                  root.classList.toggle("dark", dark);
+                  try {
+                    localStorage.setItem(key, dark ? "dark" : "light");
+                  } catch (e) {}
+                  label();
+                });
+              })();
+            </script>
             </body>
             </html>
             """;
