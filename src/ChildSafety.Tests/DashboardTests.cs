@@ -17,6 +17,8 @@ public class DashboardTests
         Assert.Contains("hello there", html, StringComparison.Ordinal);
         Assert.Contains("Someone", html, StringComparison.Ordinal);
         Assert.Contains("Say", html, StringComparison.Ordinal);
+        Assert.Contains("style=\"background:#ffffff;color:#1d1a16\"", html, StringComparison.Ordinal);
+        Assert.Contains(".flag { border-left: 4px solid #c62828; }", html, StringComparison.Ordinal);
         Assert.Contains("data-reason=\"unlabeled\"", html, StringComparison.Ordinal);
         Assert.Contains("-42", html, StringComparison.Ordinal);
     }

@@ -110,8 +110,13 @@ public static class Dashboard
     private static string ChatLine(ChatRow row, string kind)
     {
         var html = new StringBuilder();
+        var flagged = kind == "flag" || row.Flagged;
         html.Append("<article class=\"");
-        html.Append(kind);
+        html.Append(kind == "line" && flagged ? "line flag" : kind);
+        html.Append("\" style=\"background:");
+        html.Append(Channels.Background(row.Channel));
+        html.Append(";color:");
+        html.Append(Channels.Ink(row.Channel));
         html.Append("\"><p class=\"meta\"><span class=\"when\">");
         html.Append(Encode(FormatTime(row.Utc)));
         html.Append("</span> <span class=\"channel\">");
@@ -224,11 +229,11 @@ public static class Dashboard
               section { margin-top: 1.75rem; }
               section.panel { margin-top: 0; background: #fff; border: 1px solid #e3dccf; border-radius: 10px; padding: 1.25rem; }
               .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
-              .line, .flag { background: #fff; border: 1px solid #e3dccf; border-radius: 10px; padding: 0.75rem 0.9rem; }
-              .flag { border-left: 4px solid #a15c07; }
-              .meta { margin: 0; color: #5c564c; font-size: 0.92rem; }
-              .channel, .sender { color: #1d1a16; font-weight: 600; }
-              .channel { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.4rem; background: #efe8da; border-radius: 999px; }
+              .line, .flag { border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 10px; padding: 0.75rem 0.9rem; }
+              .flag { border-left: 4px solid #c62828; }
+              .meta { margin: 0; font-size: 0.92rem; }
+              .channel, .sender { font-weight: 600; }
+              .channel { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid currentColor; border-radius: 999px; }
               .hidden { color: #8a1f1f; font-weight: 600; }
               .text { margin: 0.4rem 0 0; white-space: pre-wrap; font-size: 1.05rem; }
               table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e3dccf; border-radius: 10px; overflow: hidden; }

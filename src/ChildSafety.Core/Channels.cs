@@ -45,6 +45,57 @@ public static class Channels
 
     public static bool IsDashboardFlag(string? channel, bool hidden) => hidden && IsFlagChannel(channel);
 
+    /// <summary>
+    /// Default log-window color for a stored channel, as RGB hex.
+    /// Values are the <c>XivChatTypeInfo</c> defaults in current Dalamud
+    /// (<c>0xAARRGGBB</c> with the alpha dropped). Tell outgoing uses the tell
+    /// color. Free Company announcements use the Free Company color. Sign has
+    /// no published default, so it uses the dashboard paper color.
+    /// </summary>
+    public static string Background(string? channel)
+    {
+        if (string.IsNullOrEmpty(channel))
+            return Paper;
+
+        if (channel.Length == 3
+            && channel.StartsWith("Ls", StringComparison.Ordinal)
+            && channel[2] is >= '1' and <= '8')
+            return Linkshell;
+
+        const string cross = "CrossLinkShell";
+        if (channel.StartsWith(cross, StringComparison.Ordinal)
+            && int.TryParse(channel.AsSpan(cross.Length), out var linkshell)
+            && linkshell is >= 1 and <= 8)
+            return CrossLinkshell;
+
+        return channel switch
+        {
+            Say => "#ffffff",
+            Shout => "#ff4500",
+            Yell => "#ffff00",
+            TellOutgoing or TellIncoming => "#ff69b4",
+            Party or CrossParty => "#1e90ff",
+            Alliance => "#ff4500",
+            NoviceNetwork or "CustomEmote" or "StandardEmote" => "#8b4513",
+            FreeCompany or FreeCompanyAnnouncement or FreeCompanyLoginLogout => "#00bfff",
+            "PvPTeam" => "#f4a460",
+            _ => Paper,
+        };
+    }
+
+    /// <summary>
+    /// Black or white text, whichever contrasts more with <see cref="Background"/>.
+    /// </summary>
+    public static string Ink(string? channel) => PreferDarkText(Background(channel)) ? InkDark : InkLight;
+
+    public const string Paper = "#f7f3eb";
+    public const string InkDark = "#1d1a16";
+    public const string InkLight = "#ffffff";
+    public const string FlagBorder = "#c62828";
+
+    private const string Linkshell = "#228b22";
+    private const string CrossLinkshell = "#1e90ff";
+
     public static string Display(string? channel)
     {
         if (string.IsNullOrEmpty(channel))
@@ -123,5 +174,19 @@ public static class Channels
             set.Add("Ls" + i);
             set.Add("CrossLinkShell" + i);
         }
+    }
+
+    private static bool PreferDarkText(string hex)
+    {
+        var luminance = (0.2126 * Linear(hex, 1)) + (0.7152 * Linear(hex, 3)) + (0.0722 * Linear(hex, 5));
+        var white = 1.05 / (luminance + 0.05);
+        var black = (luminance + 0.05) / 0.05;
+        return black >= white;
+    }
+
+    private static double Linear(string hex, int start)
+    {
+        var s = Convert.ToInt32(hex.Substring(start, 2), 16) / 255d;
+        return s <= 0.04045 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
     }
 }
