@@ -33,8 +33,7 @@ public sealed class Plugin : IDalamudPlugin
         this.commands = commands;
 
         var config = pluginInterface.GetPluginConfig() as PluginConfig ?? PluginConfig.CreateDefault();
-        config.Normalize();
-        if (pluginInterface.GetPluginConfig() is null)
+        if (config.Normalize() || pluginInterface.GetPluginConfig() is null)
             pluginInterface.SavePluginConfig(config);
 
         var spool = new Spool(Path.Combine(pluginInterface.ConfigDirectory.FullName, "spool"));

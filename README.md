@@ -2,8 +2,6 @@
 
 A Dalamud plugin for the kids' own FFXIV clients, and a small service that stays on the home LAN.
 
-Dalamud can conflict with Square Enix's terms of service.
-
 The plugin hides sexual chat that matches a word list the parent can edit, and it hides matching party finder listings. Free company chat stays visible. Battle, system, and duty text stay visible. It does not kick, mute, or report anyone.
 
 It records what the child sends, incoming tells, and party chat (including cross-world party), using the original text. It also records gil changes the client already shows. Market board buys are labeled. Repairs, teleports, and trades stay unlabeled wallet changes. A local spool only covers a network blip. The copy you read is on the home server.

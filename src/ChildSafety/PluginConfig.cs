@@ -6,7 +6,7 @@ public sealed class PluginConfig : IPluginConfiguration
 {
     private readonly object gate = new();
 
-    public int Version { get; set; } = 1;
+    public int Version { get; set; } = 2;
 
     public string ServerUrl { get; set; } = "";
 
@@ -22,14 +22,43 @@ public sealed class PluginConfig : IPluginConfiguration
         Patterns = [.. DefaultWordList.Patterns],
     };
 
-    public void Normalize()
+    public bool Normalize()
     {
         lock (this.gate)
         {
+            var changed = false;
             this.ServerUrl ??= "";
             this.Token ??= "";
-            this.Words ??= [.. DefaultWordList.Words];
-            this.Patterns ??= [.. DefaultWordList.Patterns];
+            if (this.Words is null)
+            {
+                this.Words = [.. DefaultWordList.Words];
+                changed = true;
+            }
+
+            if (this.Patterns is null)
+            {
+                this.Patterns = [.. DefaultWordList.Patterns];
+                changed = true;
+            }
+            else if (this.Version < 2 && this.Patterns.Count > 0)
+            {
+                foreach (var pattern in DefaultWordList.PatternsAddedInVersion2)
+                {
+                    if (this.Patterns.Contains(pattern))
+                        continue;
+
+                    this.Patterns.Add(pattern);
+                    changed = true;
+                }
+            }
+
+            if (this.Version != 2)
+            {
+                this.Version = 2;
+                changed = true;
+            }
+
+            return changed;
         }
     }
 

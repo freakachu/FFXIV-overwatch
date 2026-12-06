@@ -15,10 +15,10 @@ public static class Dashboard
             ? "<p class=\"error\">That token does not match.</p>"
             : "<p>Enter the token from the server's data folder.</p>";
         return Page(
-            "Sign in",
+            "overwatch",
             $"""
             <section class="panel">
-              <h1>Child safety</h1>
+              <h1>overwatch</h1>
               {message}
               <form method="post" action="/login">
                 <label for="token">Token</label>
@@ -35,94 +35,106 @@ public static class Dashboard
         var body = new StringBuilder();
         body.Append("""
             <header>
-              <h1>Child safety</h1>
-              <p>Chat log and gil ledger from the kids' clients on this home network.</p>
-              <a href="/logout">Sign out</a>
+              <div>
+                <h1>overwatch</h1>
+                <p class="lede">Chat log and gil ledger from the kids' clients on this home network.</p>
+              </div>
+              <a class="signout" href="/logout">Sign out</a>
             </header>
             """);
         body.Append(CharacterForm(data));
+
         body.Append("""<section id="flags"><h2>Flags</h2>""");
         body.Append("<p class=\"note\">A hidden message is flagged only for tell, party (including cross-world party), say, and linkshell. Shout, yell, alliance, Novice Network, and party finder listings are not flagged. Matching party finder listings are hidden on the child's client and are not listed here.</p>");
         if (data.Flags.Count == 0)
         {
-            body.Append("<p>No flagged messages.</p>");
+            body.Append("<p class=\"empty\">No flagged messages.</p>");
         }
         else
         {
             foreach (var row in data.Flags)
-            {
-                body.Append("<article class=\"flag\">");
-                body.Append("<p class=\"meta\">");
-                body.Append(Encode(FormatTime(row.Utc)));
-                body.Append(" · ");
-                body.Append(Encode(DisplayCharacter(row.Character)));
-                body.Append(" · ");
-                body.Append(Encode(Channels.Display(row.Channel)));
-                body.Append(" · ");
-                body.Append(Encode(row.Sender));
-                body.Append("</p><p class=\"text\">");
-                body.Append(Encode(row.Text));
-                body.Append("</p></article>");
-            }
+                body.Append(ChatLine(row, "flag"));
         }
 
         body.Append("</section><section id=\"chat\"><h2>Chat log</h2>");
-        body.Append("<table><thead><tr><th>Time (");
-        body.Append(Encode(ZoneLabel));
-        body.Append(")</th><th>Character</th><th>Direction</th><th>Channel</th><th>Sender</th><th>Text</th><th>Hidden</th></tr></thead><tbody>");
         if (data.Chat.Count == 0)
-            body.Append("<tr><td colspan=\"7\">No chat records.</td></tr>");
-        foreach (var row in data.Chat)
         {
-            body.Append("<tr><td>");
-            body.Append(Encode(FormatTime(row.Utc)));
-            body.Append("</td><td>");
-            body.Append(Encode(DisplayCharacter(row.Character)));
-            body.Append("</td><td>");
-            body.Append(row.Direction == ChatDirection.Sent ? "Sent" : "Received");
-            body.Append("</td><td>");
-            body.Append(Encode(Channels.Display(row.Channel)));
-            body.Append("</td><td>");
-            body.Append(Encode(row.Sender));
-            body.Append("</td><td class=\"text\">");
-            body.Append(Encode(row.Text));
-            body.Append("</td><td>");
-            body.Append(row.Hidden ? "Yes" : "No");
-            body.Append("</td></tr>");
+            body.Append("<p class=\"empty\">No chat records.</p>");
+        }
+        else
+        {
+            body.Append("<ul class=\"log\">");
+            foreach (var row in data.Chat)
+                body.Append(ChatLine(row, "line"));
+            body.Append("</ul>");
         }
 
-        body.Append("</tbody></table></section><section id=\"gil\"><h2>Gil ledger</h2>");
+        body.Append("</section><section id=\"gil\"><h2>Gil ledger</h2>");
         body.Append("<p class=\"note\">Market board buys are labeled. Other wallet changes, including repairs, teleports, and trades, stay unlabeled.</p>");
-        body.Append("<table><thead><tr><th>Time (");
-        body.Append(Encode(ZoneLabel));
-        body.Append(")</th><th>Character</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody>");
         if (data.Gil.Count == 0)
-            body.Append("<tr><td colspan=\"5\">No gil records.</td></tr>");
-        foreach (var row in data.Gil)
         {
-            body.Append("<tr data-reason=\"");
-            body.Append(Encode(row.Reason));
-            body.Append("\"><td>");
-            body.Append(Encode(FormatTime(row.Utc)));
-            body.Append("</td><td>");
-            body.Append(Encode(DisplayCharacter(row.Character)));
-            body.Append("</td><td>");
-            body.Append(Encode(FormatGil(row.Delta)));
-            body.Append("</td><td>");
-            body.Append(row.Balance is null ? "—" : Encode(row.Balance.Value.ToString("N0", CultureInfo.InvariantCulture)));
-            body.Append("</td><td>");
-            body.Append(Encode(GilReason(row)));
-            body.Append("</td></tr>");
+            body.Append("<p class=\"empty\">No gil records.</p>");
+        }
+        else
+        {
+            body.Append("<table><thead><tr><th>Time (");
+            body.Append(Encode(ZoneLabel));
+            body.Append(")</th><th>Character</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody>");
+            foreach (var row in data.Gil)
+            {
+                var sign = row.Delta > 0 ? "up" : "down";
+                body.Append("<tr data-reason=\"");
+                body.Append(Encode(row.Reason));
+                body.Append("\"><td>");
+                body.Append(Encode(FormatTime(row.Utc)));
+                body.Append("</td><td>");
+                body.Append(Encode(DisplayCharacter(row.Character)));
+                body.Append("</td><td class=\"num ");
+                body.Append(sign);
+                body.Append("\">");
+                body.Append(Encode(FormatGil(row.Delta)));
+                body.Append("</td><td class=\"num\">");
+                body.Append(row.Balance is null ? "—" : Encode(row.Balance.Value.ToString("N0", CultureInfo.InvariantCulture)));
+                body.Append("</td><td>");
+                body.Append(Encode(GilReason(row)));
+                body.Append("</td></tr>");
+            }
+
+            body.Append("</tbody></table>");
         }
 
-        body.Append("</tbody></table></section>");
-        return Page("Child safety", body.ToString(), refresh: true);
+        body.Append("</section>");
+        return Page("overwatch", body.ToString(), refresh: true);
+    }
+
+    private static string ChatLine(ChatRow row, string kind)
+    {
+        var html = new StringBuilder();
+        html.Append("<article class=\"");
+        html.Append(kind);
+        html.Append("\"><p class=\"meta\"><span class=\"when\">");
+        html.Append(Encode(FormatTime(row.Utc)));
+        html.Append("</span> <span class=\"channel\">");
+        html.Append(Encode(Channels.Display(row.Channel)));
+        html.Append("</span> <span class=\"sender\">");
+        html.Append(Encode(row.Sender));
+        html.Append("</span> <span class=\"who\">");
+        html.Append(Encode(DisplayCharacter(row.Character)));
+        html.Append("</span> <span class=\"dir\">");
+        html.Append(row.Direction == ChatDirection.Sent ? "Sent" : "Received");
+        html.Append("</span>");
+        if (row.Hidden)
+            html.Append(" <span class=\"hidden\">Hidden</span>");
+        html.Append("</p><p class=\"text\">");
+        html.Append(Encode(row.Text));
+        html.Append("</p></article>");
+        return html.ToString();
     }
 
     private static string CharacterForm(DashboardData data)
     {
         var html = new StringBuilder();
-        html.Append("<form method=\"get\" action=\"/\"><label for=\"character\">Character</label><select id=\"character\" name=\"character\"><option value=\"\">All</option>");
+        html.Append("<form class=\"filter\" method=\"get\" action=\"/\"><label for=\"character\">Character</label><select id=\"character\" name=\"character\"><option value=\"\">All</option>");
         foreach (var character in data.Characters)
         {
             var selected = character.ContentId == data.SelectedContentId ? " selected" : "";
@@ -135,7 +147,7 @@ public static class Dashboard
             html.Append("</option>");
         }
 
-        html.Append("<button type=\"submit\">Show</button></form>");
+        html.Append("</select><button type=\"submit\">Show</button></form>");
         return html.ToString();
     }
 
@@ -194,24 +206,38 @@ public static class Dashboard
             <title>{{Encode(title)}}</title>
             <style>
               :root { color-scheme: light; }
-              body { margin: 0; font: 16px/1.45 "Segoe UI", sans-serif; background: #f4f1ea; color: #1c1915; }
-              header, main, section.panel { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.25rem 0; }
-              h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
-              h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+              body { margin: 0; background: #f3efe6; color: #1d1a16; font: 16px/1.5 "Segoe UI", "Helvetica Neue", sans-serif; }
+              main { max-width: 920px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+              header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
+              h1 { font-size: 1.8rem; line-height: 1.1; margin: 0; }
+              h2 { font-size: 1.05rem; margin: 0 0 0.65rem; }
+              .lede, .note, .empty { color: #5c564c; }
+              .lede { margin: 0.3rem 0 0; }
               a { color: #1f4e79; }
-              form { display: flex; gap: 0.75rem; align-items: end; margin: 1rem 0; }
-              label { display: block; font-size: 0.85rem; }
-              input, select, button { font: inherit; padding: 0.4rem 0.55rem; }
-              button { background: #1f4e79; color: white; border: 0; border-radius: 4px; }
-              section { margin: 0 0 1.5rem; }
-              .note { color: #4a453c; }
+              .signout { margin-top: 0.35rem; white-space: nowrap; }
+              form.filter, section.panel form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+              form.filter { background: #fff; border: 1px solid #e3dccf; border-radius: 10px; padding: 0.85rem 1rem; }
+              label { display: block; font-size: 0.85rem; color: #5c564c; }
+              input, select, button { font: inherit; color: #1d1a16; }
+              select, input { display: block; margin-top: 0.2rem; min-width: 16rem; padding: 0.45rem 0.55rem; background: #fff; border: 1px solid #cfc6b8; border-radius: 6px; }
+              button { background: #1f4e79; color: #fff; border: 0; border-radius: 6px; padding: 0.5rem 0.85rem; }
+              section { margin-top: 1.75rem; }
+              section.panel { margin-top: 0; background: #fff; border: 1px solid #e3dccf; border-radius: 10px; padding: 1.25rem; }
+              .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+              .line, .flag { background: #fff; border: 1px solid #e3dccf; border-radius: 10px; padding: 0.75rem 0.9rem; }
+              .flag { border-left: 4px solid #a15c07; }
+              .meta { margin: 0; color: #5c564c; font-size: 0.92rem; }
+              .channel, .sender { color: #1d1a16; font-weight: 600; }
+              .channel { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.4rem; background: #efe8da; border-radius: 999px; }
+              .hidden { color: #8a1f1f; font-weight: 600; }
+              .text { margin: 0.4rem 0 0; white-space: pre-wrap; font-size: 1.05rem; }
+              table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e3dccf; border-radius: 10px; overflow: hidden; }
+              th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem; border-bottom: 1px solid #eee7dc; }
+              th { background: #f7f3eb; font-size: 0.82rem; }
+              td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+              td.up { color: #1d5c32; }
+              td.down { color: #8a1f1f; }
               .error { color: #8a1f1f; }
-              .flag { background: #fff; border-left: 4px solid #a15c07; padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
-              .meta { margin: 0; color: #4a453c; font-size: 0.9rem; }
-              .text { white-space: pre-wrap; margin: 0.35rem 0 0; }
-              table { width: 100%; border-collapse: collapse; background: #fff; }
-              th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.55rem; border-bottom: 1px solid #e4ded2; }
-              th { background: #ebe6dc; }
             </style>
             </head>
             <body>

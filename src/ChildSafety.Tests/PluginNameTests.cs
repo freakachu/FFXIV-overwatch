@@ -29,7 +29,8 @@ public class PluginNameTests
         var packed = zip.GetEntry("ChildSafety.json") ?? throw new InvalidOperationException("ChildSafety.json missing from latest.zip");
         using var packedJson = JsonDocument.Parse(new StreamReader(packed.Open()).ReadToEnd());
         Assert.Equal("overwatch", packedJson.RootElement.GetProperty("Name").GetString());
-        Assert.Equal("1.0.1.0", packedJson.RootElement.GetProperty("AssemblyVersion").GetString());
+        Assert.Equal("1.0.2.0", packedJson.RootElement.GetProperty("AssemblyVersion").GetString());
+        Assert.DoesNotContain("terms of service", packedJson.RootElement.GetProperty("Description").GetString(), StringComparison.OrdinalIgnoreCase);
     }
 
     private static string RepoRoot()
