@@ -50,7 +50,7 @@ On Linux or macOS, pass a data directory you control, such as `--data "$HOME/chi
 
 The first run writes a token to `server.json` in that folder and prints the addresses it is listening on, such as `http://192.168.1.20:8787/`. Open one of those addresses in a browser on the same home network and sign in with the token.
 
-In the plugin settings, set the server address to that same LAN address and paste the token. The plugin will not upload to a public address.
+In the plugin settings, set the server address to that LAN address, a `.lan` name such as `https://arrakis.lan:8787`, or the server's hostname such as `https://arrakis:8787`, and paste the token. The plugin will not upload to a public domain.
 
 Do not forward the port to the internet. Do not commit `server.json` or the records database.
 

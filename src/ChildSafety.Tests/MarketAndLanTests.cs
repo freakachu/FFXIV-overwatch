@@ -86,6 +86,37 @@ public class MarketAndLanTests
     }
 
     [Fact]
+    public void Lan_names_and_bare_hostnames_are_home_servers()
+    {
+        LanAddress.SetResolver(_ => [IPAddress.Parse("8.8.8.8")]);
+        try
+        {
+            foreach (var url in new[]
+            {
+                "https://arrakis.lan:8787",
+                "https://arrakis:8787",
+                "https://kids.arrakis.lan:8787",
+            })
+            {
+                var decision = LanAddress.Inspect(url);
+                Assert.True(decision.AllowSave, url);
+                Assert.True(decision.AllowUpload, url);
+                Assert.True(LanAddress.TryUploadOrigin(url, out var origin), url);
+                Assert.Equal(url + "/", origin!.AbsoluteUri);
+            }
+
+            Assert.False(LanAddress.Inspect("https://example.com:8787").AllowSave);
+            Assert.False(LanAddress.Inspect("https://example.com:8787").AllowUpload);
+            Assert.False(LanAddress.Inspect("https://arrakis.example.com").AllowSave);
+            Assert.False(LanAddress.Inspect("https://arrakis.lan.example.com").AllowSave);
+        }
+        finally
+        {
+            LanAddress.SetResolver(null);
+        }
+    }
+
+    [Fact]
     public void Server_refuses_a_public_bind_and_every_interface()
     {
         var dir = Path.Combine(Path.GetTempPath(), "child-safety-bind-" + Guid.NewGuid().ToString("n"));

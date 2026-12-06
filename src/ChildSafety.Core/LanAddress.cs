@@ -6,10 +6,15 @@ namespace ChildSafety;
 public readonly record struct UrlDecision(bool AllowSave, bool AllowUpload, string Message);
 
 /// <summary>
-/// The home server and the plugin upload target stay on loopback or a private LAN address.
+/// The home server and the plugin upload target stay on loopback, a private LAN address,
+/// a .lan name, or a single hostname. Other names have to resolve to a private address.
 /// </summary>
 public static class LanAddress
 {
+    private static Func<string, IPAddress[]> resolve = Dns.GetHostAddresses;
+
+    internal static void SetResolver(Func<string, IPAddress[]>? next) =>
+        resolve = next ?? Dns.GetHostAddresses;
     public static bool IsPrivate(IPAddress address)
     {
         if (address.IsIPv4MappedToIPv6)
@@ -66,12 +71,12 @@ public static class LanAddress
             return new UrlDecision(true, true, "");
         }
 
-        if (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        if (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || IsHomeName(uri.IdnHost))
             return new UrlDecision(true, true, "");
 
         try
         {
-            var addresses = Dns.GetHostAddresses(uri.IdnHost);
+            var addresses = resolve(uri.IdnHost);
             if (addresses.Length == 0)
                 return new UrlDecision(true, false, "That name did not resolve. Uploads wait until it points at a LAN address.");
 
@@ -97,6 +102,48 @@ public static class LanAddress
             return false;
 
         origin = root;
+        return true;
+    }
+
+    /// <summary>
+    /// A .lan name or a single hostname is the home server on this network.
+    /// A name with any other suffix still has to resolve to a private address.
+    /// </summary>
+    private static bool IsHomeName(string host)
+    {
+        host = host.TrimEnd('.');
+        if (host.Length == 0 || host.AsSpan().Contains('.'))
+        {
+            const string suffix = ".lan";
+            if (host.Length <= suffix.Length || !host.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            host = host[..^suffix.Length];
+        }
+
+        if (host.Length == 0 || host.Contains("..", StringComparison.Ordinal))
+            return false;
+
+        foreach (var label in host.Split('.'))
+        {
+            if (!IsHostLabel(label))
+                return false;
+        }
+
+        return true;
+    }
+
+    private static bool IsHostLabel(string label)
+    {
+        if (label.Length is 0 or > 63 || label[0] == '-' || label[^1] == '-')
+            return false;
+
+        foreach (var ch in label)
+        {
+            if (ch is not ((>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '-'))
+                return false;
+        }
+
         return true;
     }
 }
