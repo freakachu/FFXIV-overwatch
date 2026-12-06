@@ -11,7 +11,11 @@ public static class ServerHost
 
     public static WebApplication Build(ServerOptions options)
     {
+        // The ASP.NET container image sets a port on every interface. Drop that
+        // before the host is built so only the private addresses below are used.
         Environment.SetEnvironmentVariable("ASPNETCORE_URLS", null);
+        Environment.SetEnvironmentVariable("ASPNETCORE_HTTP_PORTS", null);
+        Environment.SetEnvironmentVariable("ASPNETCORE_HTTPS_PORTS", null);
         var builder = WebApplication.CreateBuilder();
         builder.Logging.AddFilter("Microsoft", LogLevel.Warning);
         builder.WebHost.UseUrls(options.Urls.ToArray());

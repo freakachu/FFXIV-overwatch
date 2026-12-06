@@ -64,6 +64,15 @@ dotnet run --project src/ChildSafety.Server -c Release -- --data C:\child-safety
 
 `--port` changes the port (the default is 8787). `--bind 192.168.1.20` listens on that LAN address plus localhost. `--print-token` prints the token again.
 
+On the Ubuntu machine at home, Docker can run this server. From this repository, the two commands are:
+
+```
+docker compose build
+docker compose up -d
+```
+
+The compose file uses the host network and does not publish a port. The process binds this machine's LAN addresses and localhost, and it still refuses a public address. The token and `records.db` stay in the `child-safety-data` volume. `docker compose logs` shows the addresses and, on the first start, the token. `docker compose down` stops the server and keeps that volume.
+
 ## Build everything
 
 ```

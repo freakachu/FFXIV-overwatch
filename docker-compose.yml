@@ -1,0 +1,19 @@
+# The server process binds this machine's private LAN addresses and localhost.
+# Host networking is what makes those addresses the machine's own. No port is
+# published, so Docker does not listen on every interface.
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: child-safety-server
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      CHILD_SAFETY_DATA: /data
+    volumes:
+      - child-safety-data:/data
+
+volumes:
+  child-safety-data:

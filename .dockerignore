@@ -1,0 +1,12 @@
+.git
+**/.git
+**/bin
+**/obj
+data
+publish
+plugins
+src/ChildSafety
+src/ChildSafety.Tests
+TestResults
+**/*.user
+**/*.log

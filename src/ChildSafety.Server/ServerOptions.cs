@@ -35,6 +35,13 @@ public sealed class ServerOptions
           --help
 
         Environment: CHILD_SAFETY_BIND, CHILD_SAFETY_PORT, CHILD_SAFETY_DATA, CHILD_SAFETY_TOKEN
+
+        Docker on the Ubuntu machine at home, from this repository:
+
+          docker compose build
+          docker compose up -d
+
+        That uses the host network and does not publish a port. The token and records stay in the child-safety-data volume.
         """;
 
     public static bool TryLoad(string[] args, out ServerOptions? options, out string error, out bool help)
