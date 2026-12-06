@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ChildSafety.Core/ChildSafety.Core.csproj" />
+    <Project Path="src/ChildSafety.Server/ChildSafety.Server.csproj" />
+    <Project Path="src/ChildSafety.Tests/ChildSafety.Tests.csproj" />
+    <Project Path="src/ChildSafety/ChildSafety.csproj" />
+  </Folder>
+</Solution>

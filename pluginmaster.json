@@ -1,0 +1,26 @@
+[
+  {
+    "Author": "freakachu",
+    "Name": "Child Safety",
+    "InternalName": "ChildSafety",
+    "AssemblyVersion": "1.0.0.0",
+    "Description": "Hides sexual chat and matching party finder listings on this client, using a word list the parent can edit. Free company chat, battle text, and duty text stay visible. Records what this character sends, plus incoming tells and party chat, and gil changes the client already shows. Uploads those records only to the home server address in this plugin's settings. Does not kick, mute, or report anyone. Dalamud can conflict with Square Enix's terms of service.",
+    "Punchline": "Hides sexual chat on this client and keeps a log on your home server.",
+    "Changelog": "First release.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/freakachu/FFXIV-overwatch",
+    "DalamudApiLevel": 15,
+    "DownloadCount": 0,
+    "LastUpdate": 1796590390,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/freakachu/FFXIV-overwatch/main/plugins/ChildSafety/latest.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/freakachu/FFXIV-overwatch/main/plugins/ChildSafety/latest.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/freakachu/FFXIV-overwatch/main/plugins/ChildSafety/latest.zip",
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "AcceptsFeedback": true,
+    "IsHide": false,
+    "IsTestingExclusive": false
+  }
+]
