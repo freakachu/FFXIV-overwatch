@@ -1,6 +1,6 @@
-# overwatch
+# Overwatch
 
-A Dalamud plugin for the kids' own FFXIV clients, and a small service that stays on the home LAN.
+A Dalamud plugin for the kid safety, and a small service that stays on the home LAN.
 
 The plugin hides sexual chat that matches a word list the parent can edit, and it hides matching party finder listings. Free company chat stays visible. Battle, system, and duty text stay visible. It does not kick, mute, or report anyone.
 
@@ -12,7 +12,7 @@ Session time, zone, duty, party roster, trade partners, friends, and linkshell j
 
 ## Install the plugin
 
-Dalamud's plugin installer can load this repository. On each child's client:
+Dalamud's plugin installer can load this repository. On a child's client:
 
 1. In game, run `/xlsettings`.
 2. Open the Experimental tab.
@@ -50,7 +50,7 @@ On Linux or macOS, pass a data directory you control, such as `--data "$HOME/chi
 
 The first run writes a token to `server.json` in that folder and prints the addresses it is listening on, such as `http://192.168.1.20:8787/`. Open one of those addresses in a browser on the same home network and sign in with the token.
 
-In the plugin settings, set the server address to that LAN address, a `.lan` name such as `https://arrakis.lan:8787`, or the server's hostname such as `https://arrakis:8787`, and paste the token. The plugin will not upload to a public domain.
+In the plugin settings, set the server address to that LAN address, a `.lan` name such as `https://mylocalserver.lan:8787`, or the server's hostname such as `https://mylocalserver:8787`, and paste the token. The plugin will not upload to a public domain.
 
 Do not forward the port to the internet. Do not commit `server.json` or the records database.
 
