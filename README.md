@@ -1,6 +1,6 @@
 # Overwatch
 
-A Dalamud plugin for the kid safety, and a small service that stays on the home LAN.
+A Dalamud plugin for kid safety, and a small service that stays on the home LAN.
 
 The plugin hides sexual chat that matches a word list the parent can edit, and it hides matching party finder listings. Free company chat stays visible. Battle, system, and duty text stay visible. It does not kick, mute, or report anyone.
 
